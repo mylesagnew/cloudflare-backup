@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Test stand-in for curl. It never touches the network:
+#   * logs its argv to $CALLS and its stdin config to $CONFIGS
+#   * serves files from $FIX based on the URL (the last argument)
+#   * writes the body to the --output file and prints the HTTP code
+# Per-test behaviour: $FIX/<key>.code overrides the HTTP code, and a file
+# named $FIX/curl-fail makes every call fail like a network error.
+printf '%s\n' "$*" >>"$CALLS"
+cat >>"$CONFIGS"
+out="" url=""
+while (($#)); do
+    case "$1" in
+    --output) out="$2"; shift ;;
+    *) url="$1" ;;
+    esac
+    shift
+done
+[[ -e "$FIX/curl-fail" ]] && { echo "curl: (6) Could not resolve host" >&2; exit 6; }
+case "$url" in
+*"/zones?page="*) page="${url#*page=}"; key="zones-p${page%%&*}" ;;
+*"/dns_records/export") id="${url%/dns_records/export}"; key="export-${id##*/}" ;;
+*) key="unknown" ;;
+esac
+if [[ -f "$FIX/$key" ]]; then cp "$FIX/$key" "$out"; else printf '{"success":false,"errors":[{"message":"no fixture for %s"}]}' "$key" >"$out"; fi
+if [[ -f "$FIX/$key.code" ]]; then cat "$FIX/$key.code"; elif [[ -f "$FIX/$key" ]]; then printf 200; else printf 404; fi

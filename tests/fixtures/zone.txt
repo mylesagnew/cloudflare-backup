@@ -1,0 +1,12 @@
+;;
+;; Domain:     example.com.
+;; Exported:   2026-12-07 01:00:00
+;;
+;; SOA Record
+example.com	3600	IN	SOA	ada.ns.cloudflare.com. dns.cloudflare.com. 2049999999 10000 2400 604800 3600
+
+;; NS Records
+example.com.	86400	IN	NS	ada.ns.cloudflare.com.
+
+;; A Records
+www.example.com.	1	IN	A	192.0.2.10

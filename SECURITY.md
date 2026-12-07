@@ -15,9 +15,10 @@ acknowledgement within 5 business days.
 
 ## Scope
 
-In scope: token handling (logging, argv exposure, file permissions), unsafe
-handling of API responses, and anything that could make the script write
-outside `./domains`.
+In scope: token handling (logging, argv exposure, `.env` parsing, file
+permissions), unsafe handling of API responses, anything that could make the
+script write or delete outside its output folder, and anything that makes a
+failed backup look successful (exit code 0).
 
 Out of scope: Cloudflare API behaviour itself and compromise of the host
 running the script.
